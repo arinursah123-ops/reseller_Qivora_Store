@@ -20,18 +20,6 @@
         {
       "name": "bian",
       "transactions": 250
-        },
-         {
-      "name": "pian",
-      "transactions": 12300
-        },
-        {
-      "name": "sora",
-      "transactions": 123001
-        },
-        {
-        "name": "ari",
-        "transactions": 123221223
         }
       ]
     }
