@@ -430,98 +430,25 @@
        ===================================================================== */
     const QIVORA_CONFIG = {
       storeName: "QIVORA STORE",
-      showDemoNotice: true, // Ubah menjadi false setelah data contoh diganti.
+      showDemoNotice: false,
       topLimit: 10,
       goatConsecutiveMonths: 5,
-      // Aktifkan bila kamu ingin semua pengunjung melihat pengumuman setelah deploy.
-      // type: "champion", "record", atau "goat". Matikan kembali setelah masa pengumuman selesai.
+      // Biarkan nonaktif untuk publikasi normal. Aktifkan hanya saat ingin
+      // mengumumkan juara, pemecah rekor, atau GOAT kepada semua pengunjung.
       announcement: {
         enabled: false,
         type: "champion",
-        winner: "Nama Reseller Baru",
-        previousWinner: "Nama Reseller Sebelumnya",
-        transactions: 1500
+        winner: "",
+        previousWinner: "",
+        transactions: 0
       },
+      // Data reseller dan arsip contoh sudah dikosongkan.
+      // Tambahkan nama serta jumlah transaksi asli di dalam resellers.
       months: [
         {
           id: "2026-12",
           label: "Desember 2026",
-          resellers: [
-            { name: "Andi", transactions: 1250 },
-            { name: "Rizky", transactions: 820 },
-            { name: "Fajar", transactions: 700 },
-            { name: "Dimas", transactions: 650 },
-            { name: "Rian", transactions: 590 },
-            { name: "Budi", transactions: 480 },
-            { name: "Aldi", transactions: 430 },
-            { name: "Raka", transactions: 390 },
-            { name: "Doni", transactions: 350 },
-            { name: "Rafi", transactions: 310 }
-          ]
-        },
-        {
-          id: "2026-11",
-          label: "November 2026",
-          resellers: [
-            { name: "Andi", transactions: 1100 },
-            { name: "Rizky", transactions: 790 },
-            { name: "Fajar", transactions: 680 },
-            { name: "Dimas", transactions: 620 },
-            { name: "Rian", transactions: 570 },
-            { name: "Budi", transactions: 450 },
-            { name: "Aldi", transactions: 410 },
-            { name: "Raka", transactions: 360 },
-            { name: "Doni", transactions: 330 },
-            { name: "Rafi", transactions: 290 }
-          ]
-        },
-        {
-          id: "2026-10",
-          label: "Oktober 2026",
-          resellers: [
-            { name: "Andi", transactions: 980 },
-            { name: "Rizky", transactions: 750 },
-            { name: "Fajar", transactions: 640 },
-            { name: "Dimas", transactions: 600 },
-            { name: "Rian", transactions: 530 },
-            { name: "Budi", transactions: 420 },
-            { name: "Aldi", transactions: 380 },
-            { name: "Raka", transactions: 340 },
-            { name: "Doni", transactions: 300 },
-            { name: "Rafi", transactions: 260 }
-          ]
-        },
-        {
-          id: "2026-09",
-          label: "September 2026",
-          resellers: [
-            { name: "Andi", transactions: 820 },
-            { name: "Rizky", transactions: 690 },
-            { name: "Fajar", transactions: 600 },
-            { name: "Dimas", transactions: 550 },
-            { name: "Rian", transactions: 490 },
-            { name: "Budi", transactions: 390 },
-            { name: "Aldi", transactions: 350 },
-            { name: "Raka", transactions: 310 },
-            { name: "Doni", transactions: 270 },
-            { name: "Rafi", transactions: 230 }
-          ]
-        },
-        {
-          id: "2026-08",
-          label: "Agustus 2026",
-          resellers: [
-            { name: "Andi", transactions: 700 },
-            { name: "Rizky", transactions: 620 },
-            { name: "Fajar", transactions: 540 },
-            { name: "Dimas", transactions: 500 },
-            { name: "Rian", transactions: 450 },
-            { name: "Budi", transactions: 360 },
-            { name: "Aldi", transactions: 320 },
-            { name: "Raka", transactions: 280 },
-            { name: "Doni", transactions: 240 },
-            { name: "Rafi", transactions: 200 }
-          ]
+          resellers: []
         }
       ]
     };
@@ -634,7 +561,14 @@
     const allTimeRecord = getAllTimeRecord();
 
     function renderTicker(rows, selectedId) {
+      const wrap = document.querySelector(".ticker-wrap");
       const topRows = rows.slice(0, QIVORA_CONFIG.topLimit);
+      if (!topRows.length) {
+        wrap.hidden = true;
+        $("#tickerTrack").innerHTML = "";
+        return;
+      }
+      wrap.hidden = false;
       const groupMarkup = topRows.map((person, index) => {
         const name = escapeHtml(person.name);
         const goat = isGoatByMonth(person.name, selectedId);
@@ -651,7 +585,7 @@
       const top = rows.slice(0, 3);
       const positions = [top[1], top[0], top[2]];
       if (!top.length) {
-        podium.innerHTML = `<div class="empty-state">Belum ada data reseller untuk periode ini.</div>`;
+        podium.innerHTML = `<div class="empty-state">Leaderboard akan menampilkan tiga reseller teratas setelah data transaksi dimasukkan.</div>`;
         return;
       }
       podium.innerHTML = positions.filter(Boolean).map((person) => {
@@ -669,7 +603,7 @@
     function renderRankRows(rows, selectedId) {
       const container = $("#rankRows");
       if (!rows.length) {
-        container.innerHTML = `<div class="empty-state">Belum ada data untuk periode ini.</div>`;
+        container.innerHTML = `<div class="empty-state">Belum ada data reseller. Daftar Top 10 akan muncul setelah data asli ditambahkan.</div>`;
         return;
       }
       container.innerHTML = rows.map((person, index) => {
@@ -694,7 +628,7 @@
         const isCurrent = month.id === latestMonth.id;
         return `<div class="archive-row">
           <strong>${escapeHtml(month.label)}</strong>
-          <span>${winner ? `Top 1: ${escapeHtml(winner.name)} · ${formatNumber(winner.transactions)} trx` : "Belum ada data"}</span>
+          <span>${winner ? `Top 1: ${escapeHtml(winner.name)} · ${formatNumber(winner.transactions)} trx` : "Data periode ini belum diisi"}</span>
           <button type="button" data-period="${escapeHtml(month.id)}">${isCurrent ? "Lihat periode" : "Lihat arsip"}</button>
         </div>`;
       }).join("");
@@ -713,7 +647,7 @@
       const container = $("#goatList");
       const goats = [...goatData.goats.values()].sort((a, b) => monthSerial(a.unlockedAt) - monthSerial(b.unlockedAt));
       if (!goats.length) {
-        container.innerHTML = `<div class="empty-state">Belum ada reseller yang mencapai lima kali Top 1 berturut-turut. Perjalanan menuju gelar GOAT akan tercatat di sini.</div>`;
+        container.innerHTML = `<div class="empty-state">Belum ada pemegang gelar GOAT. Nama reseller akan tercatat di sini setelah mencapai lima bulan berturut-turut sebagai Top 1.</div>`;
         return;
       }
       container.innerHTML = goats.map(goat => {
@@ -808,7 +742,7 @@
           stat: `TOP 1 BULAN INI · ${formatNumber(current.topTransactions)} TRANSAKSI`
         });
       }
-      if (previous && current.record > Number(previous.record || 0)) {
+      if (previous && Number(previous.record || 0) > 0 && current.record > Number(previous.record || 0)) {
         events.push({
           type: "record",
           eyebrow: "QIVORA STORE · RECORD BREAKER",
