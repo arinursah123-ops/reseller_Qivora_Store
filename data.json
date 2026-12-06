@@ -16,11 +16,12 @@
     {
       "id": "2026-12",
       "label": "Desember 2026",
-      "resellers": []
-    },
-    {
+      "resellers": [
+        {
       "name": "bian",
       "transactions": 1250
+        }
+      ]
     }
   ]
 }
