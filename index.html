@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090909">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'">
+  <meta name="description" content="Qivora Store Reseller Leaderboard — peringkat reseller berdasarkan jumlah transaksi bulanan.">
+  <title>Qivora Store — Reseller Leaderboard</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#beranda" aria-label="Qivora Store, beranda">
+        <span class="brand-main">QIVORA STORE.</span>
+        <span class="brand-sub">RESELLER LEADERBOARD</span>
+      </a>
+      <nav class="desktop-nav" aria-label="Navigasi utama">
+        <a class="active" href="#beranda">Beranda</a>
+        <a href="#leaderboard">Leaderboard</a>
+        <a href="#arsip">Arsip</a>
+        <a href="#goat">GOAT Hall</a>
+        <a href="#tentang">Tentang</a>
+      </nav>
+      <div class="header-right">
+        <span class="period-chip" id="headerPeriod">DESEMBER 2026</span>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Buka menu" aria-expanded="false">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="mobile-nav shell" id="mobileNav" aria-label="Navigasi mobile">
+      <a href="#beranda">Beranda</a>
+      <a href="#leaderboard">Leaderboard</a>
+      <a href="#arsip">Arsip bulanan</a>
+      <a href="#goat">GOAT Hall</a>
+      <a href="#tentang">Tentang</a>
+    </nav>
+  </header>
+
+  <div class="load-status" id="loadStatus" role="status" aria-live="polite">Memuat data leaderboard…</div>
+  <div class="ticker-wrap" aria-label="Nama reseller teratas berjalan">
+    <div class="shell ticker-inner">
+      <span class="ticker-label">TOP RESELLER</span>
+      <div class="ticker-window">
+        <div class="ticker-track" id="tickerTrack" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <section class="shell" id="beranda">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">Peringkat reseller · Berdasarkan jumlah transaksi</div>
+          <h1>Reseller terbaik,<br>terlihat dari performa.</h1>
+          <p>Apresiasi untuk reseller Qivora Store dengan jumlah transaksi tertinggi setiap bulannya. Konsisten, bersaing, dan raih posisi teratas.</p>
+        </div>
+        <div class="hero-period">
+          <label for="periodSelect">PILIH PERIODE LEADERBOARD</label>
+          <div class="select-wrap"><select id="periodSelect" aria-label="Pilih periode leaderboard"></select></div>
+        </div>
+      </div>
+
+      <div class="summary-line" aria-label="Ringkasan leaderboard">
+        <div class="summary-item">
+          <span class="summary-label">Total transaksi</span>
+          <span class="summary-value" id="totalTransactions">—</span>
+          <span class="summary-note">Seluruh reseller di periode ini</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Reseller tercatat</span>
+          <span class="summary-value" id="activeResellers">—</span>
+          <span class="summary-note">Data pada leaderboard</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Target tampilan</span>
+          <span class="summary-value">TOP 10</span>
+          <span class="summary-note">Peringkat bulanan</span>
+        </div>
+      </div>
+
+      <section id="leaderboard" aria-labelledby="podiumTitle">
+        <div class="section-heading">
+          <div>
+            <div class="section-kicker">PODIUM BULANAN</div>
+            <h2 id="podiumTitle">Tiga posisi teratas.</h2>
+            <p>Mahkota otomatis mengikuti reseller di peringkat pertama.</p>
+          </div>
+          <div id="recordFlag" class="record-flag" hidden></div>
+        </div>
+        <div class="podium" id="podium"></div>
+      </section>
+
+      <section class="leaderboard-section" aria-labelledby="listTitle">
+        <div class="section-heading">
+          <div>
+            <div class="section-kicker">PERINGKAT LENGKAP</div>
+            <h2 id="listTitle">Top 10 reseller.</h2>
+          </div>
+          <span class="eyebrow" id="listPeriod">DESEMBER 2026</span>
+        </div>
+        <div class="table-frame" id="rankTable">
+          <div class="table-head"><span>Rank</span><span>Nama reseller</span><span class="align-right">Jumlah transaksi</span><span class="align-right">Status</span></div>
+          <div id="rankRows"></div>
+        </div>
+      </section>
+    </section>
+
+    <section class="shell archive-section" id="arsip">
+      <div class="section-heading">
+        <div>
+          <div class="section-kicker">REKAM JEJAK</div>
+          <h2>Arsip leaderboard.</h2>
+          <p>Peringkat dari periode sebelumnya tetap dapat dilihat.</p>
+        </div>
+      </div>
+      <p class="archive-intro">Pilih salah satu bulan untuk membuka kembali daftar Top 10 pada periode tersebut. Data arsip berasal dari konfigurasi website.</p>
+      <div class="archive-list" id="archiveList"></div>
+    </section>
+
+    <section class="shell goat-section" id="goat">
+      <div class="section-heading">
+        <div>
+          <div class="section-kicker">PENGHARGAAN TERTINGGI</div>
+          <h2>GOAT Hall of Fame.</h2>
+          <p>Lima bulan berturut-turut di posisi pertama.</p>
+        </div>
+      </div>
+      <div class="goat-feature">
+        <div class="goat-emblem-box" id="goatEmblemMain"></div>
+        <div>
+          <div class="eyebrow">GREATEST OF ALL TIME</div>
+          <h3>BUKAN SEKADAR JUARA.</h3>
+          <p>Gelar GOAT diberikan kepada reseller yang berhasil menjadi Top 1 selama lima bulan berturut-turut. Emblem kambing dengan lima bintang menjadi simbol pencapaian tersebut. Gelar yang sudah diraih bersifat permanen.</p>
+          <span class="goat-count">5× CONSECUTIVE TOP 1</span>
+        </div>
+      </div>
+      <div class="goat-reward">
+        <div>
+          <div class="eyebrow">PENGHARGAAN KHUSUS GOAT</div>
+          <h3>BALON DIOR.</h3>
+          <p>Visual penghargaan digital untuk reseller yang berhasil membuka gelar GOAT. Bentuk hadiah fisik mengikuti ketentuan Qivora Store.</p>
+        </div>
+        <div class="balloon-stage" aria-label="Ilustrasi tiga balon silver bertuliskan DIOR">
+          <div class="balloon-unit"><div class="balloon">DIOR</div><div class="balloon-string"></div></div>
+          <div class="balloon-unit"><div class="balloon">DIOR</div><div class="balloon-string"></div></div>
+          <div class="balloon-unit"><div class="balloon">DIOR</div><div class="balloon-string"></div></div>
+        </div>
+      </div>
+      <div class="goat-list" id="goatList"></div>
+    </section>
+
+    <section class="shell about-section" id="tentang">
+      <div class="section-heading">
+        <div>
+          <div class="section-kicker">TENTANG LEADERBOARD</div>
+          <h2>Persaingan yang sehat.</h2>
+        </div>
+      </div>
+      <div class="about-grid">
+        <p><strong>Sistem peringkat.</strong><br>Urutan ditentukan oleh jumlah transaksi pada masing-masing bulan, dari angka tertinggi ke terendah. Jika jumlah transaksi sama, nama diurutkan secara alfabetis agar hasilnya konsisten.</p>
+        <p><strong>Penghargaan dan rekor.</strong><br>Mahkota menandai Top 1 pada periode yang dipilih. Gelar GOAT diberikan setelah lima kemenangan bulanan berturut-turut. Rekor transaksi tertinggi dihitung dari jumlah transaksi Top 1 dalam arsip yang tersedia.</p>
+      </div>
+      <div class="demo-notice" id="demoNotice" hidden>DATA DARI data.json — Daftar reseller dan arsip diperbarui melalui file data.json di repository GitHub.</div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <div class="footer-brand">QIVORA STORE. <span class="footer-brand-suffix">/ RESELLER</span></div>
+      <div class="footer-note">Leaderboard bulanan · Qivora Store</div>
+    </div>
+  </footer>
+
+  <div class="modal-backdrop" id="celebrationModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="celebration-modal">
+      <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+      <button class="modal-close" id="modalClose" type="button" aria-label="Tutup pengumuman">×</button>
+      <div class="modal-eyebrow" id="modalEyebrow">QIVORA STORE ANNOUNCEMENT</div>
+      <div id="modalSymbol"></div>
+      <h2 class="modal-title" id="modalTitle">CHAMPION BARU</h2>
+      <p class="modal-copy" id="modalCopy"></p>
+      <div class="modal-stat" id="modalStat"></div>
+      <button class="modal-action" id="modalOkay" type="button">LANJUTKAN</button>
+    </div>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
